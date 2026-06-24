@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ARMORY — Blueprint</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#030507;--bg2:#07090e;--bg3:#0c0f18;--bg4:#111520;
+  --blue:#1d5fe8;--bright:#4a96ff;--cyan:#00c8ff;
+  --glow:#1d5fe820;--text:#ccd8f8;--text2:#304570;--text3:#18233c;
+  --bdr:#0d1628;--green:#22c55e;--amber:#f59e0b;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{overflow-y:scroll;background:var(--bg)}
+body{background:var(--bg);color:var(--text);font-family:'Outfit',sans-serif;min-height:100vh}
+header{position:sticky;top:0;z-index:200;height:50px;background:rgba(3,5,7,.97);backdrop-filter:blur(20px);border-bottom:1px solid var(--bdr);display:flex;align-items:center;padding:0 1.25rem;gap:.8rem}
+.brand{font-family:'IBM Plex Mono',monospace;font-size:.78rem;letter-spacing:.18em;color:var(--bright);display:flex;align-items:center;gap:.4rem;flex-shrink:0}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--bright);box-shadow:0 0 8px var(--bright);animation:blip 2.5s ease-in-out infinite}
+@keyframes blip{0%,100%{opacity:1}50%{opacity:.15}}
+.sr{flex:1;max-width:360px;position:relative}
+.sr input{width:100%;background:var(--bg3);border:1px solid var(--bdr);border-radius:5px;color:var(--text);padding:.34rem .85rem .34rem 1.85rem;font-family:'Outfit',sans-serif;font-size:.75rem;outline:none;transition:border-color .2s,box-shadow .2s}
+.sr input:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--glow)}
+.sr input::placeholder{color:var(--text3)}
+.sr svg{position:absolute;left:.58rem;top:50%;transform:translateY(-50%);color:var(--text3);pointer-events:none}
+select.fp{background:var(--bg3);border:1px solid var(--bdr);border-radius:5px;color:var(--text2);padding:.32rem .75rem;font-size:.7rem;font-family:'Outfit',sans-serif;cursor:pointer;outline:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 0l4 5 4-5z' fill='%23304570'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .5rem center;padding-right:1.4rem;transition:border-color .15s}
+select.fp:focus{border-color:var(--blue)}
+select.fp option{background:var(--bg2)}
+.hc{margin-left:auto;font-family:'IBM Plex Mono',monospace;font-size:.6rem;color:var(--text3);letter-spacing:.1em;white-space:nowrap}
+.main{padding:.75rem 1rem;display:flex;flex-direction:column;gap:.75rem}
+.hero{display:grid;grid-template-columns:1fr 330px;gap:.75rem;height:calc(100vh - 50px - 1.5rem);min-height:480px}
+.viewer-card{position:relative;overflow:hidden;border-radius:10px;border:1px solid rgba(74,150,255,.16);background-color:var(--bg);background-image:linear-gradient(rgba(29,95,232,.10) 1px,transparent 1px),linear-gradient(90deg,rgba(29,95,232,.10) 1px,transparent 1px),linear-gradient(rgba(29,95,232,.038) 1px,transparent 1px),linear-gradient(90deg,rgba(29,95,232,.038) 1px,transparent 1px);background-size:68px 68px,68px 68px,17px 17px,17px 17px}
+.viewer-card::before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at center,transparent 16%,rgba(3,5,7,.80) 100%)}
+#canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;z-index:2}
+#canvas:active{cursor:grabbing}
+.ch{position:absolute;z-index:3;pointer-events:none;opacity:.20}
+.tl{top:8px;left:8px}.tr{top:8px;right:8px;transform:scaleX(-1)}
+.bl{bottom:8px;left:8px;transform:scaleY(-1)}.br{bottom:8px;right:8px;transform:scale(-1)}
+.scan{position:absolute;left:0;right:0;height:2px;pointer-events:none;z-index:4;background:linear-gradient(transparent,rgba(74,150,255,.055),transparent);animation:sc 7s linear infinite}
+@keyframes sc{0%{top:-3px}100%{top:100%}}
+.v-badge{position:absolute;top:.75rem;left:50%;transform:translateX(-50%);z-index:10;font-family:'IBM Plex Mono',monospace;font-size:.54rem;letter-spacing:.18em;text-transform:uppercase;padding:.18rem .6rem;border-radius:100px;white-space:nowrap;pointer-events:none}
+.v-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:10;background:rgba(7,9,14,.85);border:1px solid rgba(74,150,255,.2);color:var(--bright);width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:.9rem;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.v-nav:hover{border-color:var(--bright);background:rgba(74,150,255,.18)}
+.v-l{left:.65rem}.v-r{right:.65rem}
+.v-hint{position:absolute;bottom:.65rem;left:.75rem;z-index:10;font-family:'IBM Plex Mono',monospace;font-size:.48rem;letter-spacing:.14em;color:var(--text3);background:rgba(3,5,7,.45);padding:.16rem .5rem;border-radius:100px;border:1px solid var(--bdr);white-space:nowrap;pointer-events:none}
+.v-ctr{position:absolute;bottom:.65rem;right:1rem;z-index:10;font-family:'IBM Plex Mono',monospace;font-size:.54rem;color:var(--text3);letter-spacing:.05em;pointer-events:none}
+.v-loading{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:8;font-family:'IBM Plex Mono',monospace;font-size:.62rem;letter-spacing:.18em;color:var(--bright);background:rgba(7,9,14,.85);padding:.55rem 1rem;border-radius:6px;border:1px solid var(--bdr);display:flex;align-items:center;gap:.6rem;pointer-events:none;opacity:0;transition:opacity .25s}
+.v-loading.show{opacity:1}
+.v-loading::before{content:'';width:10px;height:10px;border:1.5px solid var(--bright);border-top-color:transparent;border-radius:50%;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.v-fire-wrap{position:absolute;bottom:2.4rem;left:50%;transform:translateX(-50%);z-index:11;display:flex;gap:.45rem;align-items:center}
+.v-fire{background:linear-gradient(180deg,rgba(74,150,255,.20),rgba(74,150,255,.08));border:1px solid rgba(74,150,255,.55);color:var(--bright);font-family:'IBM Plex Mono',monospace;font-size:.68rem;letter-spacing:.22em;padding:.55rem 1.15rem;border-radius:6px;cursor:pointer;transition:all .12s;text-transform:uppercase;backdrop-filter:blur(8px)}
+.v-fire:hover{background:linear-gradient(180deg,rgba(74,150,255,.32),rgba(74,150,255,.16));border-color:var(--bright);box-shadow:0 0 14px rgba(74,150,255,.35),inset 0 0 10px rgba(74,150,255,.15);color:var(--cyan)}
+.v-fire:active{transform:scale(.94)}
+.v-fire.firing{animation:fireBtn .22s ease-out}
+@keyframes fireBtn{0%{box-shadow:0 0 14px rgba(74,150,255,.55),inset 0 0 8px rgba(74,150,255,.3);background:linear-gradient(180deg,rgba(74,150,255,.32),rgba(74,150,255,.16))}100%{box-shadow:none}}
+.v-fire-small{background:rgba(7,9,14,.85);border:1px solid var(--bdr);color:var(--text2);font-family:'IBM Plex Mono',monospace;font-size:.55rem;letter-spacing:.16em;padding:.46rem .7rem;border-radius:6px;cursor:pointer;transition:all .12s}
+.v-fire-small:hover{border-color:rgba(74,150,255,.4);color:var(--bright)}
+.v-mute{position:absolute;top:.75rem;right:.75rem;z-index:10;background:rgba(7,9,14,.85);border:1px solid var(--bdr);color:var(--text2);width:28px;height:28px;border-radius:6px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .12s}
+.v-mute:hover{border-color:rgba(74,150,255,.4);color:var(--bright)}
+.info-col{display:flex;flex-direction:column;gap:0;border:1px solid var(--bdr);border-radius:10px;background:var(--bg2);overflow:hidden}
+.ic-top{padding:1.2rem 1.2rem .85rem;border-bottom:1px solid var(--bdr);flex-shrink:0}
+.ic-badge{display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:.54rem;letter-spacing:.15em;text-transform:uppercase;padding:.17rem .58rem;border-radius:100px;margin-bottom:.62rem}
+.ic-name{font-size:1.95rem;font-weight:900;letter-spacing:-.025em;line-height:1;margin-bottom:.28rem}
+.ic-org{font-size:.73rem;color:var(--text2)}
+.ic-specs{padding:.82rem 1.2rem;border-bottom:1px solid var(--bdr);flex-shrink:0;display:flex;flex-direction:column;gap:.5rem}
+.spec-row{display:grid;grid-template-columns:1fr 1fr;gap:.42rem}
+.spec-box{background:var(--bg3);border:1px solid var(--bdr);border-radius:6px;padding:.48rem .68rem}
+.sp-lbl{font-family:'IBM Plex Mono',monospace;font-size:.49rem;letter-spacing:.15em;color:var(--text3);text-transform:uppercase;margin-bottom:.16rem}
+.sp-val{font-size:.83rem;font-weight:600}
+.sp-val.cy{color:var(--cyan)}.sp-val.gr{color:var(--green)}.sp-val.am{color:var(--amber)}
+.svc-note{font-size:.6rem;color:var(--text3);font-family:'IBM Plex Mono',monospace;letter-spacing:.03em;margin-top:.08rem}
+.ic-desc{padding:.82rem 1.2rem;border-bottom:1px solid var(--bdr);flex:1;overflow-y:auto}
+.ic-desc p{font-size:.74rem;line-height:1.68;color:var(--text2)}
+.ic-photo{display:block;width:100%;max-height:110px;object-fit:contain;background:var(--bg3);border:1px solid var(--bdr);border-radius:6px;margin-bottom:.65rem;padding:.4rem}
+.wiki-link{display:inline-flex;align-items:center;gap:.3rem;margin-top:.55rem;font-family:'IBM Plex Mono',monospace;font-size:.57rem;letter-spacing:.06em;color:var(--blue);text-decoration:none;transition:color .15s}
+.wiki-link:hover{color:var(--cyan)}
+.ic-nav{padding:.82rem 1.2rem;flex-shrink:0;display:flex;align-items:center;gap:.7rem}
+.nb{background:var(--bg3);border:1px solid var(--bdr);border-radius:6px;color:var(--bright);width:30px;height:30px;cursor:pointer;font-size:.85rem;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.nb:hover{border-color:var(--bright);background:rgba(74,150,255,.15)}
+.n-ctr{font-family:'IBM Plex Mono',monospace;font-size:.63rem;color:var(--text2);letter-spacing:.06em}
+.carousel-section{padding-bottom:.5rem}
+.cs-label{font-family:'IBM Plex Mono',monospace;font-size:.57rem;letter-spacing:.14em;color:var(--text3);text-transform:uppercase;margin-bottom:.5rem}
+.carr{display:flex;gap:.58rem;overflow-x:auto;padding:2px 2px 5px;cursor:grab;user-select:none;scrollbar-width:thin;scrollbar-color:rgba(74,150,255,.15) transparent}
+.carr:active{cursor:grabbing}
+.carr::-webkit-scrollbar{height:3px}
+.carr::-webkit-scrollbar-thumb{background:rgba(74,150,255,.18);border-radius:2px}
+.cc{flex-shrink:0;width:125px;border-radius:7px;border:1px solid var(--bdr);background:var(--bg2);overflow:hidden;cursor:pointer;transition:border-color .15s,background .15s,transform .12s}
+.cc:hover{background:var(--bg3);border-color:rgba(74,150,255,.28);transform:translateY(-2px)}
+.cc.active{border-color:var(--bright);box-shadow:0 0 0 1px rgba(74,150,255,.2);background:var(--bg3)}
+.cc-img{height:82px;background:var(--bg);position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.cc-img img{width:100%;height:100%;object-fit:cover}
+.cc-num{position:absolute;top:.26rem;left:.26rem;font-family:'IBM Plex Mono',monospace;font-size:.46rem;color:var(--bright);background:rgba(74,150,255,.1);border:1px solid rgba(74,150,255,.2);border-radius:3px;padding:.04rem .2rem;z-index:2}
+.cc-info{padding:.4rem .52rem}
+.cc-name{font-size:.62rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2}
+.cc-type{font-size:.49rem;font-family:'IBM Plex Mono',monospace;letter-spacing:.06em;text-transform:uppercase;margin-top:.12rem}
+.ta{color:#4a96ff}.tp{color:#b48bff}.tr{color:#fb923c}.ts{color:#22d3ee}.tsmg{color:#34d399}.tsh{color:#f59e0b}.tex{color:#e879f9}
+.credit{padding:.4rem 1rem .8rem;font-family:'IBM Plex Mono',monospace;font-size:.46rem;letter-spacing:.08em;color:var(--text3);text-align:right}
+.credit a{color:var(--text2);text-decoration:none}
+.credit a:hover{color:var(--bright)}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="dot"></div>ARMORY</div>
+  <div class="sr">
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input id="si" type="text" placeholder="Search…" oninput="applyF()">
+  </div>
+  <select class="fp" id="tf" onchange="applyF()"><option value="">All Types</option><option value="assault">Assault Rifle</option><option value="pistol">Pistol</option><option value="revolver">Revolver</option><option value="sniper">Sniper</option><option value="smg">SMG</option><option value="shotgun">Shotgun</option><option value="futuristic">Experimental</option></select>
+  <select class="fp" id="cf" onchange="applyF()"><option value="">All Countries</option></select>
+  <span class="hc" id="hc"></span>
+</header>
+<div class="main">
+  <div class="hero">
+    <div class="viewer-card" id="vc">
+      <canvas id="canvas"></canvas>
+      <div class="scan"></div>
+      <svg class="ch tl" width="22" height="22"><path d="M2 12V2h10" fill="none" stroke="#4a96ff" stroke-width="1.5"/></svg>
+      <svg class="ch tr" width="22" height="22"><path d="M2 12V2h10" fill="none" stroke="#4a96ff" stroke-width="1.5"/></svg>
+      <svg class="ch bl" width="22" height="22"><path d="M2 12V2h10" fill="none" stroke="#4a96ff" stroke-width="1.5"/></svg>
+      <svg class="ch br" width="22" height="22"><path d="M2 12V2h10" fill="none" stroke="#4a96ff" stroke-width="1.5"/></svg>
+      <div class="v-badge" id="vBadge"></div>
+      <button class="v-mute" id="vMute" onclick="toggleMute()" title="Toggle sound">
+        <svg id="vMuteIcon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+      </button>
+      <button class="v-nav v-l" onclick="nav(-1)">‹</button>
+      <button class="v-nav v-r" onclick="nav(1)">›</button>
+      <div class="v-loading" id="vLoad">LOADING MODEL</div>
+      <div class="v-fire-wrap">
+        <button class="v-fire-small" onclick="chamber()" title="Rack / Chamber a round">▮ CHAMBER</button>
+        <button class="v-fire" id="vFire" onclick="fire()">▶ FIRE</button>
+      </div>
+      <div class="v-hint">DRAG · SCROLL ZOOM · SPACE TO FIRE</div>
+      <div class="v-ctr" id="vCtr"></div>
+    </div>
+    <div class="info-col">
+      <div class="ic-top">
+        <div class="ic-badge" id="icBadge"></div>
+        <div class="ic-name" id="icName">—</div>
+        <div class="ic-org" id="icOrg"></div>
+      </div>
+      <div class="ic-specs" id="icSpecs"></div>
+      <div class="ic-desc">
+        <img class="ic-photo" id="icPhoto" alt="" style="display:none">
+        <p id="icDesc">—</p>
+        <a class="wiki-link" id="icWiki" href="#" target="_blank" rel="noopener">
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          Wikipedia
+        </a>
+      </div>
+      <div class="ic-nav">
+        <button class="nb" onclick="nav(-1)">←</button>
+        <span class="n-ctr" id="nCtr"></span>
+        <button class="nb" onclick="nav(1)">→</button>
+      </div>
+    </div>
+  </div>
+  <div class="carousel-section">
+    <div class="cs-label">ALL FIREARMS</div>
+    <div class="carr" id="carr"></div>
+  </div>
+  <div class="credit">3D models by <a href="https://quaternius.com/" target="_blank" rel="noopener">Quaternius</a> · CC0 via <a href="https://poly.pizza/u/Quaternius" target="_blank" rel="noopener">poly.pizza</a> · Reference photos: Wikipedia · Audio: procedural Web Audio</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script>
+// ========================================================================
+// 21 FIREARMS — each entry matched to its 3D model
+// ========================================================================
+const DB=[
+  // ─ ASSAULT RIFLES (4) ─
+  {w:'AK-47',                    n:'AK-47',         t:'assault', c:'7.62×39mm',  o:'Soviet Union', y:1947,wt:'3.47 kg',s:true, g:'b3e6be61-0299-4866-a227-58f5f3fe610b'},
+  {w:'M4_carbine',               n:'M4 Carbine',    t:'assault', c:'5.56×45mm',  o:'United States',y:1994,wt:'2.88 kg',s:true, g:'db2d564c-63b2-4316-a89e-0f7d7a2416c9'},
+  {w:'FN_SCAR',                  n:'FN SCAR-L',     t:'assault', c:'5.56×45mm',  o:'Belgium',      y:2004,wt:'3.04 kg',s:true, g:'9a0e478c-de82-4773-9b70-a0219bb0057c'},
+  {w:'Steyr_AUG',                n:'Steyr AUG',     t:'assault', c:'5.56×45mm',  o:'Austria',      y:1978,wt:'3.6 kg', s:true, g:'44e99086-b803-4f8f-b1e4-302068cff16a'},
+  // ─ PISTOLS (4) ─
+  {w:'Glock_17',                 n:'Glock 17',      t:'pistol',  c:'9mm',        o:'Austria',      y:1982,wt:'0.71 kg',s:true, g:'3b53f0fe-f86e-451c-816d-6ab9bd265cdc'},
+  {w:'Glock_19',                 n:'Glock 19',      t:'pistol',  c:'9mm',        o:'Austria',      y:1988,wt:'0.67 kg',s:true, g:'f5a88c73-af97-49ca-8650-4bde579d2f80'},
+  {w:'Beretta_M9',               n:'Beretta M9',    t:'pistol',  c:'9mm',        o:'Italy',        y:1985,wt:'0.95 kg',s:true, g:'b0e55406-4b7b-486b-8af7-2d71c681791b'},
+  {w:'M1911_pistol',             n:'M1911',         t:'pistol',  c:'.45 ACP',    o:'United States',y:1911,wt:'1.1 kg', s:true, g:'7a31b522-5632-41d9-8274-031795af5d8d'},
+  // ─ REVOLVERS (3) ─
+  {w:'Colt_Python',              n:'Colt Python',   t:'revolver',c:'.357 Magnum',o:'United States',y:1955,wt:'1.16 kg',s:false,g:'9e728565-67a3-44db-9567-982320abff09'},
+  {w:'Smith_%26_Wesson_Model_29',n:'S&W Model 29',  t:'revolver',c:'.44 Magnum', o:'United States',y:1955,wt:'1.36 kg',s:false,g:'7951b3b9-d3a5-4ec8-81b7-11111f1c8e88'},
+  {w:'Ruger_GP100',              n:'Ruger GP100',   t:'revolver',c:'.357 Magnum',o:'United States',y:1985,wt:'1.19 kg',s:true, g:'27246319-d573-413d-821a-ad9244bcdb6e'},
+  // ─ SMGs (2) ─
+  {w:'Heckler_%26_Koch_MP5',     n:'MP5',           t:'smg',     c:'9mm',        o:'Germany',      y:1966,wt:'2.54 kg',s:true, g:'fb8ae707-d5b9-4eb8-ab8c-1c78d3c1f710'},
+  {w:'Uzi',                      n:'Uzi',           t:'smg',     c:'9mm',        o:'Israel',       y:1954,wt:'3.5 kg', s:true, g:'100fd5db-d5e8-4db7-8ad3-9a96cc217e56'},
+  // ─ SNIPER RIFLES (4) ─
+  {w:'Barrett_M82',              n:'Barrett M82',   t:'sniper',  c:'.50 BMG',    o:'United States',y:1982,wt:'12.9 kg',s:true, g:'2def4aa0-1f3a-40dd-aa92-0661ce39ae50'},
+  {w:'Dragunov_sniper_rifle',    n:'Dragunov SVD',  t:'sniper',  c:'7.62×54mmR',o:'Soviet Union', y:1963,wt:'4.3 kg', s:true, g:'701c17ec-1b9b-4091-8c8b-54ed125078b9'},
+  {w:'M24_Sniper_Weapon_System', n:'M24 SWS',       t:'sniper',  c:'7.62×51mm',  o:'United States',y:1988,wt:'5.4 kg', s:true, g:'f03e21b7-e3b7-49fd-b47d-d1908649fcee'},
+  {w:'Remington_Model_700',      n:'Remington 700', t:'sniper',  c:'.308 Win',   o:'United States',y:1962,wt:'3.4 kg', s:true, g:'d9962f20-fdce-42a5-81c8-2847a4487447'},
+  // ─ SHOTGUNS (4) ─
+  {w:'Remington_Model_870',      n:'Remington 870', t:'shotgun', c:'12 gauge',   o:'United States',y:1950,wt:'3.6 kg', s:true, g:'032e6589-3188-41bc-b92b-e25528344275'},
+  {w:'Mossberg_500',             n:'Mossberg 500',  t:'shotgun', c:'12 gauge',   o:'United States',y:1961,wt:'3.0 kg', s:true, g:'f71d6771-f512-4374-bd23-ba00b564db68'},
+  {w:'Coach_gun',                n:'Coach Gun',     t:'shotgun', c:'12 gauge',   o:'United States',y:1880,wt:'2.7 kg', s:false,g:'9a6ee0ee-068b-4774-8b0f-679c3cef0b6e'},
+  {w:'Mossberg_590',             n:'Mossberg 590',  t:'shotgun', c:'12 gauge',   o:'United States',y:1987,wt:'3.3 kg', s:true, g:'08f27141-8e64-425a-9161-1bbd6956dfca'},
+  // ─ EXPERIMENTAL / FUTURISTIC (8) — Quaternius Sci-Fi Modular Gun Pack (CC0) ─
+  {w:'Plasma_weapon',            n:'Plasma Carbine','t':'futuristic',c:'Plasma cell', o:'Concept',     y:2087,wt:'2.4 kg', s:false,g:'73e58ec6-5eeb-49b4-8848-a7a1c55cecfb'},
+  {w:'Directed-energy_weapon',   n:'Pulse Rifle Mk.II',t:'futuristic',c:'Pulse cell',o:'Concept',     y:2091,wt:'3.1 kg', s:false,g:'f5fd4b30-9ce6-4c07-bca7-61c047a161a3'},
+  {w:'Railgun',                  n:'Railgun X-1',   t:'futuristic',c:'Ferrous slug',o:'Prototype',    y:2095,wt:'14.2 kg',s:false,g:'507de067-5d8a-4495-b711-774cd816a2fc'},
+  {w:'Coilgun',                  n:'Mass Driver',   t:'futuristic',c:'Coil slug',   o:'Prototype',    y:2092,wt:'8.6 kg', s:false,g:'a9b24fa0-ebec-4656-ada6-dc324bae779d'},
+  {w:'Plasma_weapon',            n:'Plasma Pistol', t:'futuristic',c:'Plasma cell', o:'Concept',     y:2089,wt:'1.3 kg', s:false,g:'d65f40a0-25a1-4f74-b657-2dbe5e621b09'},
+  {w:'Energy_weapon',            n:'Phase Sidearm', t:'futuristic',c:'Energy cell', o:'Concept',     y:2090,wt:'1.1 kg', s:false,g:'2bbc65b1-4d71-411c-a32f-7c09de3dbbc9'},
+  {w:'Particle-beam_weapon',     n:'Pulse SMG',     t:'futuristic',c:'Particle cell',o:'Concept',    y:2093,wt:'2.0 kg', s:false,g:'cc2ce213-28b2-4aed-a6f7-4b9cf8f80568'},
+  {w:'Grenade_launcher',         n:'Grenade Launcher',t:'futuristic',c:'40mm grenade',o:'Concept',   y:2094,wt:'4.5 kg', s:false,g:'56c40fc2-5927-4c6b-ae60-7145d5055e34'},
+];
+
+const TM={
+  assault: {l:'Assault Rifle',c:'#4a96ff',bg:'rgba(29,95,232,.18)'},
+  pistol:  {l:'Pistol',       c:'#b48bff',bg:'rgba(110,50,240,.18)'},
+  revolver:{l:'Revolver',     c:'#fb923c',bg:'rgba(251,146,60,.16)'},
+  shotgun: {l:'Shotgun',      c:'#f59e0b',bg:'rgba(245,158,11,.14)'},
+  smg:     {l:'SMG',          c:'#34d399',bg:'rgba(16,185,129,.14)'},
+  sniper:  {l:'Sniper Rifle', c:'#00c8ff',bg:'rgba(0,180,230,.14)'},
+  futuristic:{l:'Experimental',c:'#e879f9',bg:'rgba(232,121,249,.16)'},
+};
+const TC={assault:'ta',pistol:'tp',revolver:'tr',sniper:'ts',smg:'tsmg',shotgun:'tsh',futuristic:'tex'};
+
+let allI=DB.map((f,i)=>({...f,r:i+1})),filtered=[...allI],ai=0;
+const DC={};
+
+// ========================================================================
+// AUDIO — procedural gun sounds via Web Audio API
+// ========================================================================
+let audioCtx=null,muted=false;
+function getAudio(){
+  if(!audioCtx){
+    try{audioCtx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return null}
+  }
+  if(audioCtx.state==='suspended')audioCtx.resume();
+  return audioCtx;
+}
+
+// UNIQUE per-weapon sound profile
+// [crackHp, crackDur, crackQ, subFreq, subDur, bodyFreq, bodyQ, tail, vol, rackType, metallic]
+// crackHp:  lowpass cutoff (lower = boomier, higher = sharper)
+// crackQ:   resonance (higher = more peaked)
+// subFreq:  sub-bass thump frequency (lower = bigger caliber)
+// bodyFreq: body resonance (chamber/barrel) frequency
+// bodyQ:    body resonance Q
+// tail:     reverb tail length
+// metallic: high-freq metallic ring intensity (0-1)
+const SND={
+  // ASSAULT RIFLES — each caliber/platform has signature sound
+  'AK-47':                     [1700,0.23,1.9, 55,0.20,420,5.0,0.26,0.62,'charge',0.35], // boomier 7.62×39
+  'M4_carbine':                [2900,0.14,2.1, 82,0.11,720,4.0,0.12,0.50,'charge',0.55], // sharper 5.56
+  'FN_SCAR':                   [2500,0.17,2.0, 72,0.14,600,4.2,0.16,0.54,'charge',0.45],
+  'Steyr_AUG':                 [2300,0.18,1.9, 70,0.15,540,4.5,0.14,0.50,'charge',0.40], // bullpup contained
+  // PISTOLS — vary by caliber + frame
+  'Glock_17':                  [3300,0.12,1.4,110,0.10,860,3.0,0.09,0.42,'slide', 0.50], // 9mm polymer
+  'Glock_19':                  [3500,0.11,1.3,115,0.09,920,2.8,0.08,0.40,'slide', 0.55], // compact
+  'Beretta_M9':                [3100,0.13,1.6,105,0.11,820,3.2,0.10,0.44,'slide', 0.60], // open-top slide
+  'M1911_pistol':              [2300,0.16,1.7, 80,0.14,600,3.5,0.13,0.52,'slide', 0.45], // .45 ACP boom
+  // REVOLVERS — magnum power
+  'Colt_Python':               [2100,0.20,2.2, 62,0.17,480,5.0,0.20,0.60,'hammer',0.35], // .357 Magnum
+  'Smith_%26_Wesson_Model_29': [1650,0.26,2.5, 48,0.22,380,6.0,0.30,0.70,'hammer',0.30], // .44 Magnum monster
+  'Ruger_GP100':               [2200,0.20,2.2, 65,0.17,500,5.0,0.19,0.58,'hammer',0.35],
+  // SMGs — fast, compact
+  'Heckler_%26_Koch_MP5':      [2800,0.09,1.5, 92,0.08,760,3.5,0.07,0.38,'charge',0.50], // closed bolt = tight
+  'Uzi':                       [2500,0.11,1.7, 98,0.09,720,3.5,0.10,0.42,'charge',0.65], // open bolt = mechanical
+  // SNIPERS — caliber dictates power
+  'Barrett_M82':               [ 850,0.55,3.0, 28,0.40,220,7.0,0.45,0.78,'bolt',  0.25], // .50 BMG MASSIVE
+  'Dragunov_sniper_rifle':     [1350,0.32,2.4, 46,0.24,360,6.0,0.30,0.65,'bolt',  0.30], // 7.62×54R
+  'M24_Sniper_Weapon_System':  [1600,0.28,2.3, 52,0.22,410,6.0,0.26,0.62,'bolt',  0.32], // .308
+  'Remington_Model_700':       [1700,0.27,2.2, 55,0.21,430,5.5,0.24,0.60,'bolt',  0.30],
+  // SHOTGUNS — deep booms
+  'Remington_Model_870':       [1100,0.42,2.6, 40,0.30,280,7.0,0.36,0.68,'pump',  0.25],
+  'Mossberg_500':              [1150,0.40,2.5, 42,0.28,290,7.0,0.34,0.66,'pump',  0.28],
+  'Coach_gun':                 [1250,0.36,2.4, 46,0.26,320,6.5,0.30,0.64,'hammer',0.20], // double-barrel
+  'Mossberg_590':              [1080,0.43,2.7, 38,0.31,270,7.0,0.38,0.70,'pump',  0.26],
+  // FUTURISTIC — synthetic energy weapon characteristics
+  'Plasma_weapon':             [2800,0.20,2.6, 80,0.16,720,5.0,0.32,0.58,'charge',0.75], // Plasma Carbine: high-pitched zap + electronic tail
+  'Directed-energy_weapon':    [3200,0.16,2.4, 90,0.13,800,4.5,0.22,0.52,'charge',0.70], // Pulse Rifle: rapid energy burst
+  'Railgun':                   [ 700,0.60,3.5, 25,0.45,200,8.0,0.55,0.82,'bolt',  0.30], // Railgun: HUGE electromagnetic boom
+  'Coilgun':                   [1100,0.40,3.0, 35,0.30,280,7.0,0.40,0.74,'bolt',  0.40], // Mass Driver: heavy magnetic crack
+  'Particle-beam_weapon':      [3000,0.08,2.0,100,0.07,820,3.5,0.09,0.42,'charge',0.65], // Pulse SMG: rapid particle burst
+  'Energy_weapon':             [3500,0.11,1.8,120,0.10,900,3.2,0.14,0.46,'slide', 0.72], // Phase Sidearm: synth zap
+  'Grenade_launcher':          [ 600,0.50,2.8, 22,0.40,180,7.5,0.40,0.78,'pump',  0.22], // Grenade Launcher: deep thoomp
+};
+
+// Plasma_weapon appears twice in DB (Plasma Carbine + Plasma Pistol); both use same profile
+
+// Realistic caliber dimensions in millimeters: [diameter, projectile_length]
+const CAL={
+  // Real-world calibers
+  '5.45×39mm':  [5.45, 25],
+  '5.56×45mm':  [5.56, 23],
+  '7.62×39mm':  [7.62, 28],
+  '7.62×51mm':  [7.82, 32],
+  '7.62×54mmR': [7.92, 31],
+  '.308 Win':   [7.82, 32],
+  '9mm':        [9.0,  16],
+  '.357 Magnum':[9.07, 22],
+  '.44 Magnum': [10.9, 21],
+  '.45 ACP':    [11.43,17],
+  '.50 AE':     [12.7, 22],
+  '.50 BMG':    [12.95,58],
+  '4.6×30mm':   [4.65, 20],
+  '12 gauge':   [18.5, 28], // slug approx
+  // Sci-fi placeholders
+  'Plasma cell':   [11, 32],
+  'Pulse cell':    [10, 28],
+  'Ferrous slug':  [14, 65],
+  'Coil slug':     [12, 48],
+  'Energy cell':   [9,  22],
+  'Particle cell': [8,  20],
+  '40mm grenade':  [40, 95],
+};
+
+// Rack/chamber profiles by mechanism
+const RACK={
+  slide:  {n:1,f:3200,sp:0,   v:0.22,depth:1.0}, // pistol slide rack — single clack
+  hammer: {n:1,f:2400,sp:0,   v:0.18,depth:0.7}, // revolver hammer cock — soft click
+  charge: {n:2,f:2400,sp:0.10,v:0.22,depth:0.9}, // charging handle — chunk-chunk
+  pump:   {n:2,f:1500,sp:0.16,v:0.30,depth:1.3}, // shotgun pump — heavy slide
+  bolt:   {n:2,f:1100,sp:0.18,v:0.28,depth:1.5}, // bolt action — chuk-chunk
+};
+
+// Master audio chain — built once per fire for clean envelope
+function buildMasterChain(ctx){
+  // Soft saturator for harmonic richness
+  const sat=ctx.createWaveShaper();
+  const samples=512;const curve=new Float32Array(samples);const k=4;
+  for(let i=0;i<samples;i++){
+    const x=(i*2)/samples-1;
+    curve[i]=((1+k)*x)/(1+k*Math.abs(x));
+  }
+  sat.curve=curve;sat.oversample='4x';
+  // Hard limiter (the loudness secret)
+  const lim=ctx.createDynamicsCompressor();
+  lim.threshold.value=-3;lim.knee.value=2;lim.ratio.value=18;
+  lim.attack.value=0.0005;lim.release.value=0.10;
+  // Master gain
+  const mg=ctx.createGain();mg.gain.value=1.4;
+  sat.connect(lim);lim.connect(mg);mg.connect(ctx.destination);
+  return sat;
+}
+
+function playFireSound(w){
+  if(muted)return;
+  const ctx=getAudio();if(!ctx)return;
+  const p=SND[w];if(!p)return;
+  const [hp,dur,Q,sub,subDur,bodyF,bodyQ,tail,vol,_,metallic]=p;
+  const now=ctx.currentTime;
+  const out=buildMasterChain(ctx);
+
+  // ╔═══════════════════════════════════════════════════════════════════╗
+  // ║ LAYER 1: HYPER-TRANSIENT (5ms saturated impulse — the "POP")     ║
+  // ║ This is what gives gunshots their characteristic punch           ║
+  // ╚═══════════════════════════════════════════════════════════════════╝
+  const clickLen=Math.floor(ctx.sampleRate*0.005);
+  const clickBuf=ctx.createBuffer(1,clickLen,ctx.sampleRate);
+  const cd=clickBuf.getChannelData(0);
+  for(let i=0;i<clickLen;i++){
+    // Saturated white noise — already pre-clipped before WaveShaper
+    cd[i]=Math.tanh((Math.random()*2-1)*8)*Math.pow(1-i/clickLen,0.35);
+  }
+  const click=ctx.createBufferSource();click.buffer=clickBuf;
+  const cg=ctx.createGain();cg.gain.value=1.6;
+  click.connect(cg);cg.connect(out);
+  click.start(now);
+
+  // ╔═══════════════════════════════════════════════════════════════════╗
+  // ║ LAYER 2: MAIN CRACK (filtered noise — defines weapon timbre)     ║
+  // ╚═══════════════════════════════════════════════════════════════════╝
+  const bufLen=Math.floor(ctx.sampleRate*dur);
+  const buf=ctx.createBuffer(1,bufLen,ctx.sampleRate);
+  const data=buf.getChannelData(0);
+  for(let i=0;i<bufLen;i++){
+    data[i]=(Math.random()*2-1)*Math.pow(1-i/bufLen,2.4);
+  }
+  const noise=ctx.createBufferSource();noise.buffer=buf;
+  const filt=ctx.createBiquadFilter();filt.type='lowpass';filt.frequency.value=hp;filt.Q.value=Q;
+  const ng=ctx.createGain();ng.gain.setValueAtTime(vol*1.8,now);
+  noise.connect(filt);filt.connect(ng);ng.connect(out);
+  noise.start(now);
+
+  // ╔═══════════════════════════════════════════════════════════════════╗
+  // ║ LAYER 3: SUB-BASS PUNCH (caliber weight with frequency dive)     ║
+  // ╚═══════════════════════════════════════════════════════════════════╝
+  const osc=ctx.createOscillator();osc.type='sine';
+  osc.frequency.setValueAtTime(sub*1.8,now); // Start higher
+  osc.frequency.exponentialRampToValueAtTime(sub,now+0.008); // Quick dive
+  osc.frequency.exponentialRampToValueAtTime(20,now+subDur);
+  const og=ctx.createGain();
+  og.gain.setValueAtTime(0.95,now);
+  og.gain.exponentialRampToValueAtTime(0.001,now+subDur);
+  osc.connect(og);og.connect(out);
+  osc.start(now);osc.stop(now+subDur+0.05);
+
+  // Second sub at half freq for even more low-end weight
+  const sub2=ctx.createOscillator();sub2.type='sine';
+  sub2.frequency.setValueAtTime(sub*0.5,now);
+  sub2.frequency.exponentialRampToValueAtTime(15,now+subDur*1.3);
+  const sg2=ctx.createGain();
+  sg2.gain.setValueAtTime(0.6,now);
+  sg2.gain.exponentialRampToValueAtTime(0.001,now+subDur*1.3);
+  sub2.connect(sg2);sg2.connect(out);
+  sub2.start(now);sub2.stop(now+subDur*1.3+0.05);
+
+  // ╔═══════════════════════════════════════════════════════════════════╗
+  // ║ LAYER 4: BODY RESONANCE (chamber/barrel ring — signature)        ║
+  // ╚═══════════════════════════════════════════════════════════════════╝
+  const bodyLen=Math.floor(ctx.sampleRate*Math.min(dur*1.4,0.32));
+  const bodyBuf=ctx.createBuffer(1,bodyLen,ctx.sampleRate);
+  const bd=bodyBuf.getChannelData(0);
+  for(let i=0;i<bodyLen;i++){
+    bd[i]=(Math.random()*2-1)*Math.pow(1-i/bodyLen,1.8);
+  }
+  const bn=ctx.createBufferSource();bn.buffer=bodyBuf;
+  const bf=ctx.createBiquadFilter();bf.type='bandpass';bf.frequency.value=bodyF;bf.Q.value=bodyQ;
+  const bg=ctx.createGain();bg.gain.value=0.50;
+  bn.connect(bf);bf.connect(bg);bg.connect(out);
+  bn.start(now+0.003);
+
+  // ╔═══════════════════════════════════════════════════════════════════╗
+  // ║ LAYER 5: BULLET SNAP (supersonic high-freq crack)                ║
+  // ╚═══════════════════════════════════════════════════════════════════╝
+  const snapLen=Math.floor(ctx.sampleRate*0.028);
+  const snapBuf=ctx.createBuffer(1,snapLen,ctx.sampleRate);
+  const snd=snapBuf.getChannelData(0);
+  for(let i=0;i<snapLen;i++){
+    snd[i]=(Math.random()*2-1)*Math.pow(1-i/snapLen,3.2);
+  }
+  const snap=ctx.createBufferSource();snap.buffer=snapBuf;
+  const sfilt=ctx.createBiquadFilter();sfilt.type='highpass';sfilt.frequency.value=3500;sfilt.Q.value=1;
+  const sgain=ctx.createGain();sgain.gain.value=0.45*Math.max(0.5,metallic);
+  snap.connect(sfilt);sfilt.connect(sgain);sgain.connect(out);
+  snap.start(now+0.001);
+
+  // ╔═══════════════════════════════════════════════════════════════════╗
+  // ║ LAYER 6: METALLIC RING (mechanical action vibration)             ║
+  // ╚═══════════════════════════════════════════════════════════════════╝
+  if(metallic>0){
+    const o=ctx.createOscillator();o.type='triangle';
+    o.frequency.setValueAtTime(2400+Math.random()*500,now);
+    o.frequency.exponentialRampToValueAtTime(700,now+0.09);
+    const omg=ctx.createGain();
+    omg.gain.setValueAtTime(0.08*metallic,now);
+    omg.gain.exponentialRampToValueAtTime(0.001,now+0.12);
+    o.connect(omg);omg.connect(out);
+    o.start(now);o.stop(now+0.14);
+  }
+
+  // ╔═══════════════════════════════════════════════════════════════════╗
+  // ║ LAYER 7: REVERB TAIL (outdoor reflection / room echo)            ║
+  // ╚═══════════════════════════════════════════════════════════════════╝
+  if(tail>0){
+    const tailLen=Math.floor(ctx.sampleRate*tail);
+    const tbuf=ctx.createBuffer(1,tailLen,ctx.sampleRate);
+    const td=tbuf.getChannelData(0);
+    for(let i=0;i<tailLen;i++){
+      td[i]=(Math.random()*2-1)*Math.pow(1-i/tailLen,2.5)*0.65;
+    }
+    const tn=ctx.createBufferSource();tn.buffer=tbuf;
+    const tf=ctx.createBiquadFilter();tf.type='bandpass';
+    tf.frequency.value=Math.max(280,bodyF*0.6);tf.Q.value=3.5;
+    const tg=ctx.createGain();tg.gain.value=0.32;
+    tn.connect(tf);tf.connect(tg);tg.connect(out);
+    tn.start(now+0.04);
+    // Echo slap (delayed second reflection)
+    const tn2=ctx.createBufferSource();tn2.buffer=tbuf;
+    const tf2=ctx.createBiquadFilter();tf2.type='lowpass';tf2.frequency.value=1200;
+    const tg2=ctx.createGain();tg2.gain.value=0.18;
+    tn2.connect(tf2);tf2.connect(tg2);tg2.connect(out);
+    tn2.start(now+0.12);
+  }
+}
+
+function playRackSound(w){
+  if(muted)return;
+  const ctx=getAudio();if(!ctx)return;
+  const p=SND[w];if(!p)return;
+  const rt=p[9];
+  const r=RACK[rt]||RACK.slide;
+  const now=ctx.currentTime;
+  for(let i=0;i<r.n;i++){
+    const off=i*r.sp;
+    // Higher-frequency mechanical noise burst
+    const bufLen=Math.floor(ctx.sampleRate*0.045*r.depth);
+    const buf=ctx.createBuffer(1,bufLen,ctx.sampleRate);
+    const data=buf.getChannelData(0);
+    for(let j=0;j<bufLen;j++){
+      data[j]=(Math.random()*2-1)*Math.pow(1-j/bufLen,4.5);
+    }
+    const noise=ctx.createBufferSource();noise.buffer=buf;
+    const filt=ctx.createBiquadFilter();filt.type='highpass';filt.frequency.value=r.f;filt.Q.value=2;
+    const g=ctx.createGain();g.gain.value=r.v;
+    noise.connect(filt);filt.connect(g);g.connect(ctx.destination);
+    noise.start(now+off);
+    // Metallic ting
+    const o=ctx.createOscillator();o.type='triangle';
+    o.frequency.value=r.f*1.4+Math.random()*250;
+    const og=ctx.createGain();
+    og.gain.setValueAtTime(0.06,now+off);
+    og.gain.exponentialRampToValueAtTime(0.001,now+off+0.05*r.depth);
+    o.connect(og);og.connect(ctx.destination);
+    o.start(now+off);o.stop(now+off+0.06*r.depth);
+    // Low thunk (mechanism mass)
+    if(r.depth>1){
+      const lo=ctx.createOscillator();lo.type='sine';
+      lo.frequency.setValueAtTime(120,now+off);
+      lo.frequency.exponentialRampToValueAtTime(50,now+off+0.05);
+      const lg=ctx.createGain();
+      lg.gain.setValueAtTime(0.10*r.depth,now+off);
+      lg.gain.exponentialRampToValueAtTime(0.001,now+off+0.08);
+      lo.connect(lg);lg.connect(ctx.destination);
+      lo.start(now+off);lo.stop(now+off+0.10);
+    }
+  }
+}
+
+function toggleMute(){
+  muted=!muted;
+  const icon=document.getElementById('vMuteIcon');
+  if(muted){
+    icon.innerHTML='<line x1="1" y1="1" x2="23" y2="23"/><path d="M11 5L6 9H2v6h4l5 4V5z"/>';
+  }else{
+    icon.innerHTML='<path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>';
+  }
+}
+
+// ========================================================================
+// THREE.JS — Load GLB + blueprint wireframe
+// ========================================================================
+const cvs=document.getElementById('canvas');
+const renderer=new THREE.WebGLRenderer({canvas:cvs,antialias:true,alpha:true});
+renderer.setClearColor(0,0);
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+const scene=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(40,1,.01,1000);
+cam.position.set(0,0,6);
+
+const FILL_MAT=new THREE.MeshBasicMaterial({color:0x041530,transparent:true,opacity:0.50,depthWrite:true,side:THREE.DoubleSide});
+const EDGE_MAT=new THREE.LineBasicMaterial({color:0x4a96ff,transparent:true,opacity:0.95});
+
+const gltfLoader=new THREE.GLTFLoader();
+const MODEL_CACHE={};
+
+let gun=null,gunInner=null,loadToken=0,chamberedFor=null;
+let tRX=0.15,tRY=-0.25,rX=0.15,rY=-0.25,drag=false,pX=0,pY=0,zT=6,zC=6,autoRot=true;
+let fireFlash=0,recoilT=0,muzzle=null,muzzleAxisIsZ=false;
+const bullets=[]; // active bullet projectiles
+let lastFrameTime=performance.now();
+
+function applyBlueprint(obj){
+  const meshes=[];
+  obj.traverse(c=>{if(c.isMesh)meshes.push(c)});
+  meshes.forEach(mesh=>{
+    mesh.material=FILL_MAT;
+    mesh.renderOrder=1;
+    const edges=new THREE.EdgesGeometry(mesh.geometry,28);
+    const lines=new THREE.LineSegments(edges,EDGE_MAT);
+    lines.renderOrder=2;
+    mesh.add(lines);
+  });
+}
+
+function loadGLB(uuid){
+  if(MODEL_CACHE[uuid]){
+    return Promise.resolve(MODEL_CACHE[uuid].clone(true));
+  }
+  return new Promise((resolve,reject)=>{
+    gltfLoader.load('https://static.poly.pizza/'+uuid+'.glb',(gltf)=>{
+      applyBlueprint(gltf.scene);
+      MODEL_CACHE[uuid]=gltf.scene;
+      resolve(gltf.scene.clone(true));
+    },undefined,reject);
+  });
+}
+
+function onResize(){
+  const vc=document.getElementById('vc');
+  const w=vc.clientWidth,h=vc.clientHeight;
+  if(!w||!h)return;
+  renderer.setSize(w,h,false);
+  cam.aspect=w/h;
+  cam.updateProjectionMatrix();
+}
+window.addEventListener('resize',onResize);
+
+function setupMuzzle(model){
+  // Update world matrices so we can read vertex world positions
+  model.updateMatrixWorld(true);
+  const box=new THREE.Box3().setFromObject(model);
+  const sz=box.getSize(new THREE.Vector3());
+  muzzleAxisIsZ=sz.z>sz.x;
+  // Pass 1: find the maximum forward-axis value across all mesh vertices
+  let maxFwd=-Infinity;
+  const v=new THREE.Vector3();
+  model.traverse(c=>{
+    if(!c.isMesh||!c.geometry||!c.geometry.attributes||!c.geometry.attributes.position)return;
+    const p=c.geometry.attributes.position;
+    for(let i=0;i<p.count;i++){
+      v.set(p.getX(i),p.getY(i),p.getZ(i));
+      v.applyMatrix4(c.matrixWorld);
+      const f=muzzleAxisIsZ?v.z:v.x;
+      if(f>maxFwd)maxFwd=f;
+    }
+  });
+  // Pass 2: among vertices in top 4% of forward axis, average Y → barrel center
+  const totalRange=Math.max(sz.x,sz.z);
+  const threshold=maxFwd-totalRange*0.04;
+  let sumY=0,sumZ=0,count=0;
+  model.traverse(c=>{
+    if(!c.isMesh||!c.geometry||!c.geometry.attributes||!c.geometry.attributes.position)return;
+    const p=c.geometry.attributes.position;
+    for(let i=0;i<p.count;i++){
+      v.set(p.getX(i),p.getY(i),p.getZ(i));
+      v.applyMatrix4(c.matrixWorld);
+      const f=muzzleAxisIsZ?v.z:v.x;
+      if(f>=threshold){
+        sumY+=v.y;
+        if(!muzzleAxisIsZ)sumZ+=v.z;
+        count++;
+      }
+    }
+  });
+  const avgY=count>0?sumY/count:0;
+  const avgZ=count>0?sumZ/count:0;
+  // Empty pivot at barrel tip — no visible flash mesh
+  const grp=new THREE.Object3D();
+  if(muzzleAxisIsZ){
+    grp.position.set(0,avgY,maxFwd);
+  }else{
+    grp.position.set(maxFwd,avgY,avgZ);
+  }
+  model.add(grp);
+  muzzle=grp;
+}
+
+function fitCamera(group){
+  const vc=document.getElementById('vc');
+  const w=vc.clientWidth,h=vc.clientHeight;
+  if(!w||!h)return;
+  cam.aspect=w/h;
+  cam.updateProjectionMatrix();
+  const box=new THREE.Box3().setFromObject(group);
+  const sz=box.getSize(new THREE.Vector3());
+  const ctr=box.getCenter(new THREE.Vector3());
+  group.position.sub(ctr);
+  const fov=cam.fov*Math.PI/180;
+  const tanH=Math.tan(fov/2);
+  const dH=sz.y/(2*tanH);
+  const dW=sz.x/(2*tanH*cam.aspect);
+  const d=Math.max(dH,dW,sz.z*0.6)*1.75;
+  zT=d;zC=d;cam.position.z=d;
+}
+
+async function loadGun(item){
+  const token=++loadToken;
+  document.getElementById('vLoad').classList.add('show');
+  // Clear any active bullets from previous weapon
+  bullets.forEach(b=>scene.remove(b));
+  bullets.length=0;
+  try{
+    const model=await loadGLB(item.g);
+    if(token!==loadToken){return}
+    if(gun){scene.remove(gun);gun=null;gunInner=null;muzzle=null}
+    // Wrapping outer / inner for clean recoil offset
+    const outer=new THREE.Group();
+    const inner=new THREE.Group();
+    inner.add(model);
+    outer.add(inner);
+    gun=outer;
+    gunInner=inner;
+    setupMuzzle(model);
+    fitCamera(model);
+    // Now move model centered, outer at origin
+    gun.position.set(0,0,0);
+    gun.rotation.set(rX=tRX=0.15,rY=tRY=-0.25,0);
+    scene.add(gun);
+    chamberedFor=null;
+    autoRot=true;
+    setTimeout(()=>{if(token===loadToken)tRY=0.2;},400);
+  }catch(e){
+    console.error('Failed to load model for',item.n,e);
+  }finally{
+    if(token===loadToken)document.getElementById('vLoad').classList.remove('show');
+  }
+}
+
+cvs.addEventListener('mousedown',e=>{drag=true;autoRot=false;pX=e.clientX;pY=e.clientY});
+window.addEventListener('mouseup',()=>{drag=false});
+window.addEventListener('mousemove',e=>{
+  if(!drag)return;
+  tRY+=(e.clientX-pX)*.011;tRX+=(e.clientY-pY)*.008;
+  tRX=Math.max(-1.2,Math.min(1.2,tRX));
+  pX=e.clientX;pY=e.clientY;
+});
+cvs.addEventListener('touchstart',e=>{drag=true;autoRot=false;pX=e.touches[0].clientX;pY=e.touches[0].clientY},{passive:true});
+cvs.addEventListener('touchend',()=>{drag=false});
+cvs.addEventListener('touchmove',e=>{
+  if(!drag)return;
+  tRY+=(e.touches[0].clientX-pX)*.011;tRX+=(e.touches[0].clientY-pY)*.008;
+  tRX=Math.max(-1.2,Math.min(1.2,tRX));
+  pX=e.touches[0].clientX;pY=e.touches[0].clientY;
+},{passive:true});
+
+// SCROLL FIX: preventDefault stops page scroll when zooming on the viewer
+cvs.addEventListener('wheel',e=>{
+  e.preventDefault();
+  zT=Math.max(zC*.4,Math.min(zC*3,zT+e.deltaY*.005));
+},{passive:false});
+
+// Keyboard: SPACE = fire (when not typing)
+window.addEventListener('keydown',e=>{
+  if(e.code==='Space'&&document.activeElement.tagName!=='INPUT'){
+    e.preventDefault();fire();
+  }
+});
+
+// ========================================================================
+// FIRE / CHAMBER
+// ========================================================================
+function chamber(){
+  if(!filtered.length)return;
+  const item=filtered[ai];
+  playRackSound(item.w);
+  chamberedFor=item.w;
+}
+
+function fire(){
+  if(!gun||!filtered.length)return;
+  const item=filtered[ai];
+  // If not chambered for this weapon, do rack then fire
+  if(chamberedFor!==item.w){
+    playRackSound(item.w);
+    chamberedFor=item.w;
+    setTimeout(()=>{doFire(item)},280);
+  }else{
+    doFire(item);
+  }
+}
+
+function doFire(item){
+  playFireSound(item.w);
+  recoilT=1.0;
+  spawnBullet();
+  // Brief button pulse for tactile feedback
+  const btn=document.getElementById('vFire');
+  btn.classList.remove('firing');void btn.offsetWidth;btn.classList.add('firing');
+}
+
+function spawnBullet(){
+  if(!muzzle||!gun||!filtered.length)return;
+  const item=filtered[ai];
+  // Caliber dimensions in mm
+  const c=CAL[item.c]||[9,20];
+  const SCALE_MM=0.0048; // 1 scene unit ≈ 208mm — chosen so bullets are visible but proportional
+  const rad=c[0]*0.5*SCALE_MM;
+  const len=c[1]*SCALE_MM;
+  // Ensure world matrices are up-to-date
+  gun.updateMatrixWorld(true);
+  // Get muzzle world position + direction
+  const p0=new THREE.Vector3(0,0,0);
+  const p1=muzzleAxisIsZ?new THREE.Vector3(0,0,1):new THREE.Vector3(1,0,0);
+  muzzle.localToWorld(p0);
+  muzzle.localToWorld(p1);
+  const direction=p1.sub(p0).normalize();
+  // OGIVE silhouette via LatheGeometry — proper bullet profile
+  const profile=[
+    new THREE.Vector2(0,0),
+    new THREE.Vector2(rad,0),
+    new THREE.Vector2(rad,len*0.60),         // cylindrical body
+    new THREE.Vector2(rad*0.94,len*0.72),    // shoulder
+    new THREE.Vector2(rad*0.74,len*0.83),    // ogive curve
+    new THREE.Vector2(rad*0.46,len*0.92),    // tip taper
+    new THREE.Vector2(0,len),                 // sharp tip
+  ];
+  const geom=new THREE.LatheGeometry(profile,14);
+  // Blueprint materials matching the guns
+  const fillMat=new THREE.MeshBasicMaterial({color:0x041530,transparent:true,opacity:0.55,side:THREE.DoubleSide});
+  const edgeMat=new THREE.LineBasicMaterial({color:0x4a96ff,transparent:true,opacity:0.95});
+  const bullet=new THREE.Mesh(geom,fillMat);
+  const edges=new THREE.EdgesGeometry(geom,18);
+  bullet.add(new THREE.LineSegments(edges,edgeMat));
+  // Position so base of bullet sits at muzzle exit; bullet then emerges as it flies
+  bullet.position.copy(p0);
+  // Align local +Y axis to flight direction
+  bullet.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),direction);
+  // Speed: heavier rounds slightly faster scene-wise so they cover distance quickly
+  // Scale speed to caliber length so big rounds also look fast
+  const speed=Math.max(4,len*30+2);
+  bullet.userData={
+    velocity:direction,
+    speed:speed,
+    life:1.6,
+    maxLife:1.6,
+    fillMat:fillMat,
+    edgeMat:edgeMat
+  };
+  scene.add(bullet);
+  bullets.push(bullet);
+}
+
+// ========================================================================
+// ANIMATE
+// ========================================================================
+function animate(){
+  requestAnimationFrame(animate);
+  const nowT=performance.now();
+  const dt=Math.min(0.05,(nowT-lastFrameTime)/1000);
+  lastFrameTime=nowT;
+  if(gun){
+    if(autoRot&&!drag)tRY+=.004;
+    rX+=(tRX-rX)*.08;rY+=(tRY-rY)*.08;
+    // Apply rotation on OUTER group
+    gun.rotation.x=rX;gun.rotation.y=rY;
+    zC+=(zT-zC)*.08;cam.position.z=zC;
+    // Recoil: push gun backward (away from muzzle) on INNER group
+    if(recoilT>0){
+      recoilT=Math.max(0,recoilT-0.06);
+      const k=Math.sin(recoilT*Math.PI)*0.18;
+      if(muzzleAxisIsZ){
+        gunInner.position.set(0,0,-k);
+        gunInner.rotation.x=-recoilT*0.12;
+      }else{
+        gunInner.position.set(-k,0,0);
+        gunInner.rotation.z=recoilT*0.12;
+      }
+    }else if(gunInner){
+      gunInner.position.set(0,0,0);
+      gunInner.rotation.set(0,0,0);
+    }
+  }
+  // Update bullets — move forward, fade out, cleanup
+  for(let i=bullets.length-1;i>=0;i--){
+    const b=bullets[i];
+    b.position.addScaledVector(b.userData.velocity,b.userData.speed*dt);
+    b.userData.life-=dt*0.8;
+    const r=Math.max(0,b.userData.life/b.userData.maxLife);
+    b.userData.fillMat.opacity=r*0.55;
+    b.userData.edgeMat.opacity=r*0.95;
+    if(b.userData.life<=0){
+      scene.remove(b);
+      b.geometry.dispose();
+      b.userData.fillMat.dispose();
+      b.userData.edgeMat.dispose();
+      b.children.forEach(c=>{c.geometry.dispose()});
+      bullets.splice(i,1);
+    }
+  }
+  renderer.render(scene,cam);
+}
+
+// ========================================================================
+// UI
+// ========================================================================
+async function wikiDesc(slug){
+  if(DC[slug])return DC[slug];
+  try{
+    const r=await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+slug);
+    if(!r.ok)return null;
+    const d=await r.json();
+    DC[slug]={thumb:d.thumbnail?.source||null,desc:d.extract||''};
+    return DC[slug];
+  }catch{return null}
+}
+
+function selectIdx(idx){
+  if(idx<0||idx>=filtered.length)return;
+  ai=idx;
+  const item=filtered[idx];
+  const tm=TM[item.t]||TM.assault;
+  loadGun(item);
+  const vb=document.getElementById('vBadge');
+  vb.textContent=tm.l.toUpperCase();vb.style.background=tm.bg;vb.style.color=tm.c;vb.style.border='1px solid '+tm.c+'28';
+  document.getElementById('vCtr').textContent=(idx+1)+' / '+filtered.length;
+  const ib=document.getElementById('icBadge');
+  ib.textContent='#'+item.r+' — '+tm.l;ib.style.background=tm.bg;ib.style.color=tm.c;ib.style.border='1px solid '+tm.c+'28';
+  document.getElementById('icName').textContent=item.n;
+  document.getElementById('icOrg').textContent=item.o+' · '+item.y;
+  document.getElementById('icSpecs').innerHTML='<div class="spec-row"><div class="spec-box"><div class="sp-lbl">Caliber</div><div class="sp-val cy">'+item.c+'</div></div><div class="spec-box"><div class="sp-lbl">Weight</div><div class="sp-val">'+item.wt+'</div></div></div><div class="spec-row"><div class="spec-box"><div class="sp-lbl">Introduced</div><div class="sp-val">'+item.y+'</div></div><div class="spec-box"><div class="sp-lbl">Status</div><div class="sp-val '+(item.s?'gr':'am')+'">'+(item.s?'● Active':'○ Retired')+'</div></div></div><div class="svc-note">'+(item.s?'Active military / law enforcement service':'No longer in frontline service')+'</div>';
+  document.getElementById('icDesc').textContent='Loading…';
+  document.getElementById('icWiki').href='https://en.wikipedia.org/wiki/'+item.w;
+  document.getElementById('nCtr').textContent=(idx+1)+' / '+filtered.length;
+  const photo=document.getElementById('icPhoto');
+  photo.style.display='none';photo.src='';
+  document.querySelectorAll('.cc').forEach((c,i)=>c.classList.toggle('active',i===idx));
+  const cards=document.querySelectorAll('.cc');
+  const card=cards[idx];
+  if(card){
+    // Scroll ONLY the carousel container horizontally — never the page
+    const carr=document.getElementById('carr');
+    const cardCenter=card.offsetLeft+card.offsetWidth/2;
+    const target=cardCenter-carr.clientWidth/2;
+    carr.scrollTo({left:target,behavior:'smooth'});
+  }
+  wikiDesc(item.w).then(d=>{
+    if(filtered[ai]?.w!==item.w)return;
+    const txt=d?.desc||(item.n+' — '+item.t+' chambered in '+item.c+'. Origin: '+item.o+', '+item.y+'.');
+    const short=txt.split('. ').slice(0,4).join('. ').trim();
+    document.getElementById('icDesc').textContent=short+(short.endsWith('.')?'':'.');
+    if(d?.thumb && item.t!=='futuristic'){photo.src=d.thumb;photo.style.display='block'}
+  });
+}
+
+function nav(d){selectIdx((ai+d+filtered.length)%filtered.length)}
+
+function buildCarousel(){
+  const carr=document.getElementById('carr');
+  carr.innerHTML='';
+  filtered.forEach((item,i)=>{
+    const tc=TC[item.t]||'ta',tm=TM[item.t]||TM.assault;
+    const id='ci'+item.w.replace(/[^a-z0-9]/gi,'_');
+    const card=document.createElement('div');
+    card.className='cc'+(i===ai?' active':'');
+    card.innerHTML='<div class="cc-img" id="'+id+'"><span class="cc-num">#'+item.r+'</span><div style="font-family:\'IBM Plex Mono\',monospace;font-size:.44rem;color:#18233c;letter-spacing:.06em">'+item.t.toUpperCase()+'</div></div><div class="cc-info"><div class="cc-name">'+item.n+'</div><div class="cc-type '+tc+'">'+tm.l+'</div></div>';
+    card.onclick=()=>selectIdx(i);
+    carr.appendChild(card);
+    wikiDesc(item.w).then(d=>{
+      if(!d?.thumb || item.t==='futuristic')return;
+      const w2=document.getElementById(id);if(!w2)return;
+      const num=w2.querySelector('.cc-num');w2.innerHTML='';if(num)w2.appendChild(num);
+      const img=document.createElement('img');img.src=d.thumb;w2.appendChild(img);
+    });
+  });
+  let cd=false,cx=0,cs=0;
+  carr.addEventListener('mousedown',e=>{cd=true;cx=e.pageX;cs=carr.scrollLeft});
+  document.addEventListener('mouseup',()=>{cd=false});
+  carr.addEventListener('mousemove',e=>{if(!cd)return;e.preventDefault();carr.scrollLeft=cs-(e.pageX-cx)});
+}
+
+function applyF(){
+  const q=document.getElementById('si').value.toLowerCase();
+  const t=document.getElementById('tf').value;
+  const c=document.getElementById('cf').value.toLowerCase();
+  filtered=allI.filter(x=>{
+    if(q&&!x.n.toLowerCase().includes(q)&&!x.c.toLowerCase().includes(q))return false;
+    if(t&&x.t!==t)return false;
+    if(c&&x.o.toLowerCase()!==c)return false;
+    return true;
+  });
+  document.getElementById('hc').textContent=filtered.length+' FIREARMS';
+  ai=0;buildCarousel();if(filtered.length)selectIdx(0);
+}
+
+function initCF(){
+  const s=document.getElementById('cf');
+  [...new Set(allI.map(i=>i.o))].sort().forEach(c=>{
+    const o=document.createElement('option');o.value=c.toLowerCase();o.textContent=c;s.appendChild(o);
+  });
+}
+
+function init(){
+  initCF();
+  document.getElementById('hc').textContent=allI.length+' FIREARMS';
+  buildCarousel();
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    onResize();
+    selectIdx(0);
+    animate();
+  }));
+}
+init();
+</script>
+</body>
+</html>
